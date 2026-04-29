@@ -1,5 +1,6 @@
 from argparse import ArgumentParser, BooleanOptionalAction
 import torch
+from torch.utils.data import DataLoader
 import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
