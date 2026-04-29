@@ -9,22 +9,22 @@ from torch.utils.data import Dataset
 from clfm.utils.grid import RectangularGrid
 from clfm.utils.utils import reparameterize
 
-
 # constants used for coherence evaluation:
 # decay coefficients determine how fast coh. decays in each direction
 C = [3.0, 3.0, 0.5]
 # constants determining mean wind velocity
-U_STAR = 1.90       # shear velocity
-Z_0 = 0.015         # roughness length
+U_STAR = 1.90  # shear velocity
+Z_0 = 0.015  # roughness length
 
 
 def dense_eval(grid: RectangularGrid, discretization: tuple):
-    '''
+    """
     Returns a (N**ndim, ndim) discretized grid over the domain.
-    '''
+    """
     assert len(discretization) == grid.ndim
-    ranges = [torch.linspace(0.0, 1.0, d, device=grid.low.device)
-              for d in discretization]
+    ranges = [
+        torch.linspace(0.0, 1.0, d, device=grid.low.device) for d in discretization
+    ]
     coords = torch.meshgrid(*ranges)
     x = torch.stack(coords, dim=-1).reshape(-1, grid.ndim)
     # Scale and shift to the grid's domain
@@ -35,9 +35,9 @@ def dense_eval(grid: RectangularGrid, discretization: tuple):
 
 
 def get_true_coherence(freq, x_coord_j, x_coord_k):
-    '''
+    """
     Evaluate prescribed coherence function for given frequency and spatial coordinates
-    '''
+    """
     mean_vel_j = 2.5 * U_STAR * np.log(x_coord_j[2] / Z_0)
     mean_vel_k = 2.5 * U_STAR * np.log(x_coord_k[2] / Z_0)
     numerator = freq * np.linalg.norm(np.multiply(C, x_coord_j - x_coord_k))
@@ -47,9 +47,9 @@ def get_true_coherence(freq, x_coord_j, x_coord_k):
 
 
 def stft(signal: Tensor, nperseg: int, hop_length: int = None, window: Tensor = None):
-    '''
+    """
     signal: Tensor of size (batch x time)
-    '''
+    """
     # parameters
     n_fft = nperseg
     if window is None:
@@ -57,13 +57,13 @@ def stft(signal: Tensor, nperseg: int, hop_length: int = None, window: Tensor = 
     else:
         window = window.to(signal.device)
 
-    if hop_length == None:
+    if hop_length is None:
         noverlap = nperseg // 2
         hop_length = nperseg - noverlap
 
-    '''
+    """
     Removed padding. But only circular padding was working
-    '''
+    """
     # ## decide on number of padding elements on each end of the signal
     # padding_left = (n_fft // 2) if (n_fft % 2 == 0) else (n_fft - 1) // 2
     # padding_right = (n_fft // 2)
@@ -79,15 +79,21 @@ def stft(signal: Tensor, nperseg: int, hop_length: int = None, window: Tensor = 
     # compute fft on each window
     w = torch.fft.fft(segments, n=n_fft)
     # the other half contains redundant information somehow
-    return w[:, :, :nperseg // 2 + 1]
+    return w[:, :, : nperseg // 2 + 1]
     # return w
 
 
-def csd(signal1: Tensor, signal2: Tensor, nperseg: int, hop_length: int = None, window: Tensor = None):
-    '''
+def csd(
+    signal1: Tensor,
+    signal2: Tensor,
+    nperseg: int,
+    hop_length: int = None,
+    window: Tensor = None,
+):
+    """
     signal1: Tensor of size (batch x time)
     signal2: Tensor of size (batch x time)
-    '''
+    """
 
     stft1 = stft(signal1, nperseg, hop_length, window=window)
     stft2 = stft(signal2, nperseg, hop_length, window=window)
@@ -98,15 +104,21 @@ def csd(signal1: Tensor, signal2: Tensor, nperseg: int, hop_length: int = None, 
     return result
 
 
-def coherence(signal1: Tensor, signal2: Tensor, nperseg: int = None, hop_length: int = None, window: Tensor = None):
-    '''
+def coherence(
+    signal1: Tensor,
+    signal2: Tensor,
+    nperseg: int = None,
+    hop_length: int = None,
+    window: Tensor = None,
+):
+    """
     signal1: Tensor of size (batch x time)
     signal2: Tensor of size (batch x time)
-    '''
+    """
     assert len(signal1.shape) == 2
     assert signal1.shape == signal2.shape
 
-    if nperseg == None:
+    if nperseg is None:
         nperseg = signal1.shape[-1]
 
     Pjj = csd(signal1, signal1, nperseg, hop_length, window=window)
@@ -118,10 +130,10 @@ def coherence(signal1: Tensor, signal2: Tensor, nperseg: int = None, hop_length:
     return coh.mean(dim=0)
 
 
-'''
+"""
 Generate a vectorized verrsion of the coherence function to operate on batches inputs signals:
 (batch x num_colloc x time) X (batch x num_colloc x time) --> (num_colloc x frequency)
-'''
+"""
 v_coherence = torch.vmap(coherence, in_dims=1)
 
 DEFAULT_NUM_SENSORS = 100
@@ -134,10 +146,10 @@ class WindDataset(Dataset):
         # hardcoded path that assumes the existence of a data file at this particular location.
         path = (Path(__file__).parent / data_file).resolve()
         self.f = h5py.File(path)
-        '''
+        """
         Hard coding lower and upper bound on v1 component. As long as these values are sufficiently extreme its ok.
         My goal is to normalize the values in a bounded range.
-        '''
+        """
         self.v1_min = -2.0
         self.v1_max = 47.0
         self._v1_span = self.v1_max - self.v1_min
@@ -149,29 +161,29 @@ class WindDataset(Dataset):
         # inds: 0-9, 30-39, 60-69, 90-99
         if sparse_sensors:
             self.sensor_idx = torch.cat(
-                [torch.arange(start, start + 10) for start in range(0, 100, 30)])
+                [torch.arange(start, start + 10) for start in range(0, 100, 30)]
+            )
         else:
             self.sensor_idx = torch.arange(0, num_sensors)
 
         # extracting space and time grids from dataset
-        x_grid = torch.tensor(np.array(self.f['x_grid']))[self.sensor_idx]
-        t_grid = torch.tensor(np.array(self.f['t_grid']))
+        x_grid = torch.tensor(np.array(self.f["x_grid"]))[self.sensor_idx]
+        t_grid = torch.tensor(np.array(self.f["t_grid"]))
 
-        low = torch.cat([
-            x_grid.min(dim=0).values,
-            t_grid.min(dim=0, keepdim=True).values
-        ])
+        low = torch.cat(
+            [x_grid.min(dim=0).values, t_grid.min(dim=0, keepdim=True).values]
+        )
 
-        high = torch.cat([
-            x_grid.max(dim=0).values,
-            t_grid.max(dim=0, keepdim=True).values
-        ])
+        high = torch.cat(
+            [x_grid.max(dim=0).values, t_grid.max(dim=0, keepdim=True).values]
+        )
 
         self.grid = RectangularGrid(low, high)
 
-        x_points = torch.tensor(np.array(self.f['x_grid']), dtype=torch.float)[
-            self.sensor_idx]
-        t_points = torch.tensor(np.array(self.f['t_grid']), dtype=torch.float)
+        x_points = torch.tensor(np.array(self.f["x_grid"]), dtype=torch.float)[
+            self.sensor_idx
+        ]
+        t_points = torch.tensor(np.array(self.f["t_grid"]), dtype=torch.float)
         T = t_points.numel()
 
         x_points = x_points[:, None, :].repeat(1, T, 1)
@@ -180,50 +192,51 @@ class WindDataset(Dataset):
 
     @property
     def dt(self):
-        t = np.array(self.f['t_grid'])
+        t = np.array(self.f["t_grid"])
         return t[1] - t[0]
 
     def __len__(self):
-        return len(self.f['wind_samples'])
+        return len(self.f["wind_samples"])
 
     def __getitem__(self, idx: int):
         u = torch.tensor(
-            np.array(self.f['wind_samples'][str(idx)]['v1']), dtype=torch.float)[self.sensor_idx, :]
+            np.array(self.f["wind_samples"][str(idx)]["v1"]), dtype=torch.float
+        )[self.sensor_idx, :]
         # normalize approximately between zero and one
         u_norm = (u - self.v1_min) / self._v1_span
         return u_norm, self.points
 
 
 class WindLoss(nn.Module):
-    '''
+    """
     Loss function for the wind problem.
 
     num_colloc: number of collocation points (space).
     T: number of evenly spaced time points to sample signals at.
-    '''
+    """
 
     def __init__(self, num_colloc: int, T: int, dataset: WindDataset):
         super().__init__()
         self.num_colloc = num_colloc
         self.T = T
-        t = np.array(dataset.f['t_grid'])
+        t = np.array(dataset.f["t_grid"])
         self.t_min = t.min()
         self.t_max = t.max()
         self.dt = (self.t_max - self.t_min) / self.T
         self.sensor_idx = dataset.sensor_idx
 
         self.register_buffer(
-            '_fixed_dense_t',
+            "_fixed_dense_t",
             torch.linspace(self.t_min, self.t_max, self.T).reshape(1, 1, -1, 1),
             persistent=False,
         )
         self.register_buffer(
-            '_freq_grid',
+            "_freq_grid",
             torch.fft.rfftfreq(self.T, d=self.dt),
             persistent=False,
         )
         self.register_buffer(
-            '_hann_window',
+            "_hann_window",
             torch.hann_window(self.T),
             persistent=False,
         )
@@ -250,12 +263,13 @@ class WindLoss(nn.Module):
 
         # unfold into (batch x num_colloc x 1 x dim)
         x_collocation = x_collocation.reshape(1, 2 * num_colloc, 1, 3)
-        '''
+        """
         Repeat along batch dim because signals should be measured at the same collocation point acrosss many samples.
         Repeat along time dimention because we need to slap on the time label for each point.
-        '''
+        """
         x_collocation = x_collocation.repeat(
-            batch_size, 1, self.T, 1)  # repeat points along batch and time series
+            batch_size, 1, self.T, 1
+        )  # repeat points along batch and time series
 
         # a fixed dense time grid to use instead of random samples
         fixed_dense_t = self._fixed_dense_t.to(device=device)
@@ -267,10 +281,10 @@ class WindLoss(nn.Module):
         u_hat = vae.decode(z, collocation)
         u_hat = u_hat.reshape(batch_size, 2 * self.num_colloc, self.T)
 
-        '''
+        """
         We want two pairs of signals:
         (batch x num_colloc x T) and (batch x num_colloc x T)
-        '''
+        """
         u_hat_1, u_hat_2 = u_hat.chunk(2, dim=1)
         coh = v_coherence(u_hat_1, u_hat_2, nperseg=nperseg, window=self._hann_window)
         freq_grid = self._freq_grid
@@ -283,14 +297,18 @@ class WindLoss(nn.Module):
             freq_cpu = freq_grid.cpu()
             for i in range(num_colloc):
                 true_coh.append(
-                    torch.tensor([get_true_coherence(
-                        f, x1_cpu[i, :], x2_cpu[i, :]) ** 2 for f in freq_cpu])
+                    torch.tensor(
+                        [
+                            get_true_coherence(f, x1_cpu[i, :], x2_cpu[i, :]) ** 2
+                            for f in freq_cpu
+                        ]
+                    )
                 )
 
         # should result in a (num_colloc x frequency) tensor
         true_coh = torch.stack(true_coh).to(coh.device)
         residual = torch.mean(torch.square(true_coh - coh))
-        return residual, {'residual': residual.item()}
+        return residual, {"residual": residual.item()}
 
     def validate(self, vae, u_data: Tensor, x_data: Tensor):
 
@@ -315,7 +333,8 @@ class WindLoss(nn.Module):
 
         coh_mse, _ = self.residual(vae, z)
 
-        return {'val_mean_mse': mean_mse.item(),
-                'val_var_mse': var_mse.item(),
-                'val_coherence_mse': coh_mse.item()}
-
+        return {
+            "val_mean_mse": mean_mse.item(),
+            "val_var_mse": var_mse.item(),
+            "val_coherence_mse": coh_mse.item(),
+        }

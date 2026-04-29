@@ -54,7 +54,9 @@ class GPDataset(Dataset):
             samples = mean_func + torch.matmul(L, u)
             self.samples = samples.T  # transpose to (N, n_x)
         else:
-            self.samples = torch.load(Path(samples_dir) / "samples.pt")
+            self.samples = torch.load(
+                Path(samples_dir) / "samples.pt", weights_only=True
+            )
 
         # required attributes
         self.grid = RectangularGrid(self.x_min, self.x_max)

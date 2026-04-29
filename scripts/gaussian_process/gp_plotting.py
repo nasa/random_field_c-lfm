@@ -139,7 +139,7 @@ def compare_mean_std(
     )
 
     print("Mean MSE: ", torch.mean(torch.square(y_gen_mean - mean_func)))
-    print("Variance MSE: ", torch.mean(torch.square(y_gen_mean - gp_var)))
+    print("Variance MSE: ", torch.mean(torch.square(y_gen_var - gp_var)))
 
     plt.xlabel("X")
     plt.ylabel("Mean Function")

@@ -70,7 +70,7 @@ def main(args):
         x_grid, u_true, u_hat, variable="u", plot_name=plot_name, show_plot=SHOW_PLOTS
     )
     compare_mean_std_vs_x(
-        x_grid, v_true, v_hat, variable="u", plot_name=plot_name, show_plot=SHOW_PLOTS
+        x_grid, v_true, v_hat, variable="v", plot_name=plot_name, show_plot=SHOW_PLOTS
     )
 
     # Compare histograms for u at x=pi/2

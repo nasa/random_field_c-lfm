@@ -70,8 +70,12 @@ class Poisson1DDataset(Dataset):
             self.v_samples = torch.tensor(v_func(self.x_sensor, A)).T
             self.u_samples = torch.tensor(compute_u(self.x_sensor[:, 0], A))
         else:
-            self.v_samples = torch.load(Path(samples_dir) / "v_samples.pt")
-            self.u_samples = torch.load(Path(samples_dir) / "u_samples.pt")
+            self.v_samples = torch.load(
+                Path(samples_dir) / "v_samples.pt", weights_only=True
+            )
+            self.u_samples = torch.load(
+                Path(samples_dir) / "u_samples.pt", weights_only=True
+            )
             N, num_sensors = self.v_samples.shape
             self.x_sensor = self.grid.dense(num_sensors).reshape(-1, 1)
 

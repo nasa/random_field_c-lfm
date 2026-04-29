@@ -41,7 +41,7 @@ def main(args):
     # load vae, flow matching models & generate samples on x_grid
     vae = FunctionalVAE.load_from_checkpoint(model_path).to(args.device)
     fm_model_path = Path(result_path) / "fm.pth"
-    checkpoint = torch.load(fm_model_path)
+    checkpoint = torch.load(fm_model_path, weights_only=True)
     flow_model = FlowModel(**checkpoint["architecture"])
     flow_model.load_state_dict(checkpoint["state_dict"])
     u_hat, _ = sample_lfm(

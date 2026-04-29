@@ -82,8 +82,12 @@ class Poisson1DMultimodalDataset(Dataset):
             self.h_samples = torch.tensor(h_func(self.x_sensor, A)).T
             self.u_samples = torch.tensor(compute_u(self.x_sensor[:, 0], A))
         else:
-            self.h_samples = torch.load(Path(samples_dir) / "h_samples.pt")
-            self.u_samples = torch.load(Path(samples_dir) / "u_samples.pt")
+            self.h_samples = torch.load(
+                Path(samples_dir) / "h_samples.pt", weights_only=True
+            )
+            self.u_samples = torch.load(
+                Path(samples_dir) / "u_samples.pt", weights_only=True
+            )
             N, num_sensors = self.h_samples.shape
             self.x_sensor = self.grid.dense(num_sensors).reshape(-1, 1)
 
