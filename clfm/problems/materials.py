@@ -110,6 +110,7 @@ class MaterialsLoss(nn.Module):
         num_colloc: int,
         sigma: float = 1.5,
         nu: float = 0.3,
+        res_weight: float = 1.0,
         lbc_weight: float = 1.0,
         rbc_weight: float = 1.0,
     ):
@@ -125,6 +126,7 @@ class MaterialsLoss(nn.Module):
         self.num_colloc = num_colloc
         self.sigma = sigma
         self.nu = nu
+        self.res_weight = res_weight
         self.lbc_weight = lbc_weight
         self.rbc_weight = rbc_weight
 
@@ -234,8 +236,14 @@ class MaterialsLoss(nn.Module):
             self.lbc_weight * left_boundary_residual
             + self.rbc_weight * right_boundary_residual
         )
+        total_residual = self.res_weight * R + B
 
-        return R + B, {"residual": R.item(), "boundary": B.item()}
+        return total_residual, {
+            "residual": total_residual.item(),
+            "pde_residual": R.item(),
+            "lbc_residual": left_boundary_residual.item(),
+            "rbc_residual": right_boundary_residual.item(),
+        }
 
     def validate(self, vae, u: Tensor, x: Tensor, f: Tensor):
 

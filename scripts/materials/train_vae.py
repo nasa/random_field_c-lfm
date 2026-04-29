@@ -37,6 +37,7 @@ def main(args):
     loss = MaterialsLoss(
         train_data,
         num_colloc=args.num_colloc,
+        res_weight=args.res_weight,
         lbc_weight=args.lbc_weight,
         rbc_weight=args.rbc_weight,
     )
@@ -68,7 +69,7 @@ def main(args):
         num_fields=train_data.num_fields,
         grid=train_data.grid,
         lr=args.lr,
-        res_weight=args.res_weight,
+        res_weight=1.0,  # weight handled inside loss
         kld_weight=args.kld_weight,
         loss=loss,
     )
@@ -114,8 +115,8 @@ if __name__ == "__main__":
     parser.add_argument("--num_test_data", type=int, default=500)
     parser.add_argument("--num_colloc", type=int, default=100)
     parser.add_argument("--res_weight", type=float, default=1e-3)
-    parser.add_argument("--lbc_weight", type=float, default=1.0)
-    parser.add_argument("--rbc_weight", type=float, default=1.0)
+    parser.add_argument("--lbc_weight", type=float, default=1e-1)
+    parser.add_argument("--rbc_weight", type=float, default=1e-3)
     parser.add_argument("--kld_weight", type=float, default=1e-6)
     parser.add_argument("--epochs", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=0)
