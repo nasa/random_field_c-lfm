@@ -26,7 +26,7 @@ def main(args):
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     NUM_SAMPLES = 250
-    SHOW_PLOTS = True
+    SHOW_PLOTS = args.show_plots
     DISC = (1, 10, 10, 256)  # discretization for sampling (x1 x x2 x x3 x t)
 
     result_dir = Path(args.result_dir)
@@ -107,4 +107,5 @@ if __name__ == "__main__":
     parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--result_dir", type=str, default="results/wind")
     parser.add_argument("--version", type=int, default=0)
+    parser.add_argument("--show_plots", action=BooleanOptionalAction, default=True)
     main(parser.parse_args())

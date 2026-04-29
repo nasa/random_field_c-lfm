@@ -1,4 +1,4 @@
-from argparse import ArgumentParser
+from argparse import ArgumentParser, BooleanOptionalAction
 from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
@@ -21,7 +21,7 @@ def main(args):
     np.random.seed(args.seed)
     NUM_SAMPLES = 1000
     NUM_SAMPLES_PLOT = 250
-    SHOW_PLOTS = True
+    SHOW_PLOTS = args.show_plots
     result_dir = Path(args.result_dir)
 
     case_params = vars(args)
@@ -118,4 +118,5 @@ if __name__ == "__main__":
     parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--result_dir", type=str, default="results/lognormal_process")
     parser.add_argument("--version", type=int, default=0)
+    parser.add_argument("--show_plots", action=BooleanOptionalAction, default=True)
     main(parser.parse_args())

@@ -8,7 +8,6 @@ import torch
 from torch import nn, Tensor, einsum
 from einops.layers.torch import Rearrange
 from einops import rearrange
-import numpy as np
 
 
 def exists(x):
@@ -231,53 +230,3 @@ class Encoder1d(nn.Module):
         # Project to desired latent dimension
         y = self.latent_projection(y)
         return y
-
-
-class Decoder1d(nn.Module):
-    def __init__(self, in_channels: int, heads: int = 4, dim_head: int = 32):
-        super().__init__()
-
-        self.ups = nn.ModuleList(
-            [
-                nn.ModuleList(
-                    [
-                        ResBlock(64, 64),
-                        ResBlock(64, 64),
-                        LinearAttention(64, heads, dim_head),
-                        UpBlock(64, 64),
-                    ]
-                ),
-                nn.ModuleList(
-                    [
-                        ResBlock(64, 64),
-                        ResBlock(64, 64),
-                        LinearAttention(64, heads, dim_head),
-                        UpBlock(64, 32),
-                    ]
-                ),
-                nn.ModuleList(
-                    [
-                        ResBlock(32, 32),
-                        ResBlock(32, 32),
-                        LinearAttention(32, heads, dim_head),
-                        nn.Conv1d(32, 32, kernel_size=3, padding=1),
-                    ]
-                ),
-            ]
-        )
-
-        self.output_res = ResBlock(32, 32)
-        self.output_layer = nn.Conv1d(32, in_channels, kernel_size=1)
-
-    def forward(self, z: Tensor) -> Tensor:
-
-        for res1, res2, attention, upsample in self.ups:
-            z = res1(z)
-            z = res2(z)
-            z = attention(z) + z
-            z = upsample(z)
-
-        # final skip connection to residual layer
-        z = self.output_res(z)
-        z = self.output_layer(z)
-        return z

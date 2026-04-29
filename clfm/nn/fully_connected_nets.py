@@ -109,12 +109,6 @@ class ResidualBlock(nn.Module):
         )
 
         self.activation = nn.SiLU()
-        # Optional projection if dimensions don't match
-        self.proj = (
-            nn.Identity()
-            if input_dim == hidden_dim
-            else nn.Linear(input_dim, hidden_dim)
-        )
 
     def forward(self, x):
         # Residual connection: output = activation(x + F(x))

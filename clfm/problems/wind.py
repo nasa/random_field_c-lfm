@@ -143,9 +143,7 @@ class WindDataset(Dataset):
     def __init__(self, data_file, sparse_sensors=False, num_sensors=None):
         super().__init__()
 
-        # hardcoded path that assumes the existence of a data file at this particular location.
         path = (Path(__file__).parent / data_file).resolve()
-        self.f = h5py.File(path)
         """
         Hard coding lower and upper bound on v1 component. As long as these values are sufficiently extreme its ok.
         My goal is to normalize the values in a bounded range.
@@ -166,42 +164,50 @@ class WindDataset(Dataset):
         else:
             self.sensor_idx = torch.arange(0, num_sensors)
 
-        # extracting space and time grids from dataset
-        x_grid = torch.tensor(np.array(self.f["x_grid"]))[self.sensor_idx]
-        t_grid = torch.tensor(np.array(self.f["t_grid"]))
+        with h5py.File(path, "r") as f:
+            # extracting space and time grids from dataset
+            x_grid = torch.tensor(np.array(f["x_grid"]))[self.sensor_idx]
+            t_grid = torch.tensor(np.array(f["t_grid"]))
 
-        low = torch.cat(
-            [x_grid.min(dim=0).values, t_grid.min(dim=0, keepdim=True).values]
-        )
+            self._dt = float(t_grid[1] - t_grid[0])
 
-        high = torch.cat(
-            [x_grid.max(dim=0).values, t_grid.max(dim=0, keepdim=True).values]
-        )
+            low = torch.cat(
+                [x_grid.min(dim=0).values, t_grid.min(dim=0, keepdim=True).values]
+            )
+            high = torch.cat(
+                [x_grid.max(dim=0).values, t_grid.max(dim=0, keepdim=True).values]
+            )
 
-        self.grid = RectangularGrid(low, high)
+            self.grid = RectangularGrid(low, high)
 
-        x_points = torch.tensor(np.array(self.f["x_grid"]), dtype=torch.float)[
-            self.sensor_idx
-        ]
-        t_points = torch.tensor(np.array(self.f["t_grid"]), dtype=torch.float)
-        T = t_points.numel()
+            x_points = torch.tensor(np.array(f["x_grid"]), dtype=torch.float)[
+                self.sensor_idx
+            ]
+            T = t_grid.numel()
+            x_points = x_points[:, None, :].repeat(1, T, 1)
+            t_points = t_grid[None, :, None].repeat(x_points.shape[0], 1, 1)
+            self.points = torch.cat([x_points, t_points], dim=2).reshape(-1, 4)
 
-        x_points = x_points[:, None, :].repeat(1, T, 1)
-        t_points = t_points[None, :, None].repeat(x_points.shape[0], 1, 1)
-        self.points = torch.cat([x_points, t_points], dim=2).reshape(-1, 4)
+            # Load all wind samples into memory to avoid keeping the file handle open
+            n_samples = len(f["wind_samples"])
+            self._samples = torch.stack(
+                [
+                    torch.tensor(
+                        np.array(f["wind_samples"][str(i)]["v1"]), dtype=torch.float
+                    )[self.sensor_idx, :]
+                    for i in range(n_samples)
+                ]
+            )
 
     @property
     def dt(self):
-        t = np.array(self.f["t_grid"])
-        return t[1] - t[0]
+        return self._dt
 
     def __len__(self):
-        return len(self.f["wind_samples"])
+        return len(self._samples)
 
     def __getitem__(self, idx: int):
-        u = torch.tensor(
-            np.array(self.f["wind_samples"][str(idx)]["v1"]), dtype=torch.float
-        )[self.sensor_idx, :]
+        u = self._samples[idx]
         # normalize approximately between zero and one
         u_norm = (u - self.v1_min) / self._v1_span
         return u_norm, self.points

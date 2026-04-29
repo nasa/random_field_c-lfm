@@ -85,7 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=15000)
     parser.add_argument("--seed", type=int, default=0)
     # misc / hpc:
-    parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--result_dir", type=str, default="results/wind")
     parser.add_argument("--num_workers", type=int, default=16)
     parser.add_argument("--version", type=int, default=0)

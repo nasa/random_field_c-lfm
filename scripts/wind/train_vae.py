@@ -112,6 +112,6 @@ if __name__ == "__main__":
     # misc / hpc:
     parser.add_argument("--accelerator", type=str, default="gpu")
     parser.add_argument("--result_dir", type=str, default="results/wind")
-    parser.add_argument("--num_devices", type=int, default=4)
+    parser.add_argument("--num_devices", type=int, default=1)  # manuscript used 4 GPUs
     parser.add_argument("--num_workers", type=int, default=16)
     main(parser.parse_args())

@@ -1,4 +1,4 @@
-from argparse import ArgumentParser
+from argparse import ArgumentParser, BooleanOptionalAction
 from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
@@ -22,14 +22,16 @@ def main(args):
     np.random.seed(args.seed)
     NUM_TEST_SAMPLES = 1000
     NUM_SAMPLES_PLOT = 500
-    SHOW_PLOTS = True
+    SHOW_PLOTS = args.show_plots
     result_dir = Path(args.result_dir)
 
     case_params = vars(args)
     result_path, model_path = get_result_and_model_path(case_params, result_dir)
     vae = FunctionalVAE.load_from_checkpoint(model_path).to(args.device)
 
-    train_data = Poisson1DMultimodalDataset(NUM_TEST_SAMPLES, case_params["num_sensors"])
+    train_data = Poisson1DMultimodalDataset(
+        NUM_TEST_SAMPLES, case_params["num_sensors"]
+    )
     test_data = Poisson1DMultimodalDataset(NUM_TEST_SAMPLES, num_sensors=100)
 
     metrics = pd.read_csv(result_path / "metrics.csv")
@@ -118,6 +120,9 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=0)
     # misc:
     parser.add_argument("--device", type=str, default="cpu")
-    parser.add_argument("--result_dir", type=str, default="results/poisson_1d_multimodal")
+    parser.add_argument(
+        "--result_dir", type=str, default="results/poisson_1d_multimodal"
+    )
     parser.add_argument("--version", type=int, default=0)
+    parser.add_argument("--show_plots", action=BooleanOptionalAction, default=True)
     main(parser.parse_args())
