@@ -57,11 +57,11 @@ def main(args):
 if __name__ == "__main__":
     parser = ArgumentParser()
     # flow matching parameters:
-    parser.add_argument("--epochs_fm", type=int, default=1000)
+    parser.add_argument("--epochs_fm", type=int, default=500)
     parser.add_argument("--nhl_fm", type=int, default=3)
     parser.add_argument("--h_fm", type=int, default=128)
     parser.add_argument("--bs_fm", type=int, default=256)
-    parser.add_argument("--lr_fm", type=float, default=0.001)
+    parser.add_argument("--lr_fm", type=float, default=0.0001)
     parser.add_argument("--sigma_min_fm", type=float, default=0.01)
     # problem set up
     parser.add_argument("--N_data", type=int, default=1000)
@@ -84,10 +84,10 @@ if __name__ == "__main__":
     # method / run specifics
     parser.add_argument("--num_sensors", type=int, default=5)
     parser.add_argument("--num_colloc", type=int, default=50)
-    parser.add_argument("--res_weight", type=float, default=0.1)
+    parser.add_argument("--res_weight", type=float, default=1.0)
     parser.add_argument("--pos_weight", type=float, default=1.0)
-    parser.add_argument("--kld_weight", type=float, default=1e-6)
-    parser.add_argument("--epochs", type=int, default=10000)
+    parser.add_argument("--kld_weight", type=float, default=1e-3)
+    parser.add_argument("--epochs", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     # misc:
     parser.add_argument("--device", type=str, default="cpu")

@@ -114,7 +114,7 @@ if __name__ == "__main__":
     # method / run specifics
     parser.add_argument("--num_sensors", type=int, default=25)
     parser.add_argument("--num_colloc", type=int, default=50)
-    parser.add_argument("--res_weight", type=float, default=0.001)
+    parser.add_argument("--res_weight", type=float, default=0.1)
     parser.add_argument("--kld_weight", type=float, default=1e-6)
     parser.add_argument("--epochs", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=0)

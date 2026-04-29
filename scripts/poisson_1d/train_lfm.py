@@ -59,12 +59,12 @@ def main(args):
 if __name__ == "__main__":
     parser = ArgumentParser()
     # flow matching paramters:
-    parser.add_argument("--epochs_fm", type=int, default=1000)
+    parser.add_argument("--epochs_fm", type=int, default=500)
     parser.add_argument("--nhl_fm", type=int, default=3)  # num hidden layers
-    parser.add_argument("--h_fm", type=int, default=128)  # hidden layer size
+    parser.add_argument("--h_fm", type=int, default=32)  # hidden layer size
     parser.add_argument("--bs_fm", type=int, default=256)  # batch size
     parser.add_argument("--lr_fm", type=float, default=0.001)  # learning rate
-    parser.add_argument("--sigma_min_fm", type=float, default=0.01)
+    parser.add_argument("--sigma_min_fm", type=float, default=0.001)
     # problem set up
     parser.add_argument("--N_data", type=int, default=500)
     # NN architecture / capacity

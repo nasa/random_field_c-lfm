@@ -109,10 +109,10 @@ if __name__ == "__main__":
     # method / run specifics
     parser.add_argument("--num_sensors", type=int, default=5)
     parser.add_argument("--num_colloc", type=int, default=50)
-    parser.add_argument("--res_weight", type=float, default=0.1)
+    parser.add_argument("--res_weight", type=float, default=1.0)
     parser.add_argument("--pos_weight", type=float, default=1.0)
-    parser.add_argument("--kld_weight", type=float, default=1e-6)
-    parser.add_argument("--epochs", type=int, default=10000)
+    parser.add_argument("--kld_weight", type=float, default=1e-3)
+    parser.add_argument("--epochs", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     # misc:
     parser.add_argument("--accelerator", type=str, default="gpu")

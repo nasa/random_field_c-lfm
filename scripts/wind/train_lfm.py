@@ -59,18 +59,18 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     # flow matching paramters:
     parser.add_argument("--epochs_fm", type=int, default=1000)
-    parser.add_argument("--nhl_fm", type=int, default=3)  # num hidden layers
-    parser.add_argument("--h_fm", type=int, default=128)  # hidden layer size
+    parser.add_argument("--nhl_fm", type=int, default=5)  # num hidden layers
+    parser.add_argument("--h_fm", type=int, default=512)  # hidden layer size
     parser.add_argument("--bs_fm", type=int, default=128)  # batch size
-    parser.add_argument("--lr_fm", type=float, default=0.001)  # learning rate
-    parser.add_argument("--sigma_min_fm", type=float, default=0.01)
+    parser.add_argument("--lr_fm", type=float, default=0.0001)  # learning rate
+    parser.add_argument("--sigma_min_fm", type=float, default=0.0001)
     # NN architecture / capacity
     parser.add_argument("--latent_dim", type=int, default=128)
-    parser.add_argument("--p_deeponet", type=int, default=128)
+    parser.add_argument("--p_deeponet", type=int, default=512)
     parser.add_argument("--h_branch", type=int, default=128)
     parser.add_argument("--h_trunk", type=int, default=128)
     parser.add_argument("--nhl_branch", type=int, default=2)
-    parser.add_argument("--nhl_trunk", type=int, default=3)
+    parser.add_argument("--nhl_trunk", type=int, default=2)
     parser.add_argument("--bs", type=int, default=128)
     parser.add_argument("--lr", type=float, default=0.0005)
     parser.add_argument("--grad_clip", type=float, default=0.5)
@@ -79,8 +79,8 @@ if __name__ == "__main__":
     parser.add_argument("--T_colloc", type=int, default=128)
     parser.add_argument("--num_colloc", type=int, default=16)
     parser.add_argument("--res_weight", type=float, default=0.01)
-    parser.add_argument("--kld_weight", type=float, default=1e-7)
-    parser.add_argument("--epochs", type=int, default=10000)
+    parser.add_argument("--kld_weight", type=float, default=1e-6)
+    parser.add_argument("--epochs", type=int, default=15000)
     parser.add_argument("--seed", type=int, default=0)
     # misc / hpc:
     parser.add_argument("--device", type=str, default="cuda")
