@@ -4,12 +4,12 @@
 
 This repo contains the code and data used to reproduce the results in the paper:
 ```
-Generative Modeling of Random Fields from Limited Data via Constrained Latent Flow Matching (2025).
+Latent Generative Modeling of Random Fields from Limited Training Data (2026).
 J. E. Warner, T. A. Shah, P. E. Leser, G. F. Bomarito, J. D. Pribe, M. C. Stanley. 
 ```
 
 ## Abstract
- Deep generative models are promising tools for science and engineering, but their reliance on abundant, high-quality data limits applicability. We present a novel framework for generative modeling of random fields (probability distributions over continuous functions) that incorporates domain knowledge to supplement limited, sparse, and indirect data. The foundation of the approach is latent flow matching, where generative modeling occurs on compressed function representations in the latent space of a pre-trained variational autoencoder (VAE).  Innovations include the adoption of a function decoder within the VAE and integration of physical/statistical constraints into the VAE training process.  In this way, a latent function representation is learned that yields continuous random field samples satisfying domain-specific constraints when decoded, even in data-limited regimes. Efficacy is demonstrated on two challenging applications: wind velocity field reconstruction from sparse sensors and material property inference from a limited number of indirect measurements. Results show that the proposed framework achieves significant improvements in reconstruction accuracy compared to unconstrained methods and enables effective inference with relatively small training datasets that is intractable without constraints. 
+The ability to accurately model random fields plays a critical role in science and engineering for problems involving uncertain, spatially-varying quantities such as heterogeneous material properties and turbulent flows. Deep generative models offer a powerful tool for sampling high- or infinite-dimensional uncertainties like random fields, but their reliance on large, dense training datasets limits their applicability in contexts where sufficient data is difficult or expensive to obtain. In this work, we propose a latent-space approach to generative modeling of random fields that incorporates domain knowledge to supplement limited training data. A constraint-aware variational autoencoder (VAE) with a function decoder is first used to learn compact latent representations of continuous functions that adhere to known physical or statistical constraints, even when training data is sparse or indirect. Generative modeling is then performed in the learned latent space, decoupling constraint enforcement from the sampling process. This decoupling enables expressive multi-step generative methods to be deployed in data-limited settings where existing constrained multi-step approaches are not directly applicable. The richer latent distributions captured by the generative model also overcome limitations of standard VAEs, which rely on simple parametric priors and struggle to represent complex, multimodal, or heavy-tailed distributions over functions. Efficacy is demonstrated on two challenging applications: wind velocity field reconstruction from sparse sensors and material property inference from indirect measurements. Results show the effectiveness of incorporating domain knowledge constraints for data-limited problems and the improved sample quality and robustness of the latent generative modeling approach versus directly sampling a constrained VAE. 
 
 
 ## Installation
@@ -39,10 +39,12 @@ pip install -e .
 
 ## Scripts
 The `scripts` folder has subdirectories with train and test scripts to perform C-LFM for each of the four numerical examples from the paper:
-- `gaussian_process`: Demonstration 1: Random Field Reconstruction from Sparse Data
-- `poisson_1d`: Demonstration 2: Random Field Inference from Limited and Indirect Data
-- `wind`: Application 1: Wind Velocity Field Estimation
-- `materials`: Application 2: Material Property Characterization
+- `gaussian_process`: Demonstration 4.1.1: Random Field Reconstruction from Sparse Data
+- `lognormal_process`: Demonstration 4.1.2: Random Field Reconstruction from Sparse Data
+- `poisson_1d`: Demonstration 4.2.1: Random Field Inference from Indirect Data
+- `poisson_1d_multimodal`: Demonstration 4.2.2: Random Field Inference from Indirect Data
+- `wind`: Application 4.3: Wind Velocity Field Estimation
+- `materials`: Application 4.4: Material Property Characterization
 
 To process for performing end-to-end training and then testing for each problem is executed by running the following scripts in order:
 1. `train_vae.py`
@@ -54,7 +56,7 @@ Step 1 pre-trains the VAE by implementing Algorithm 1 from the paper, step 3 tra
 
 ### Train and Test Data
 
-The demonstration problems, `gaussian_process` and `poisson_1d` create train and test data on the fly. Train and test data is included in the repo for the `materials` application in the `data/materials` directory. Train and test data for the `wind` application was not included with the code due to their size, instead the `data/wind_data_generation/generate_wind_data.py` script needs to be run to create the datasets prior to training.
+The demonstration problems, `gaussian_process`, `lognormal_process`, `poisson_1d` and `poisson_1d_multimodal` create train and test data on the fly. Train and test data is included in the repo for the `materials` application in the `data/materials` directory. Train and test data for the `wind` application was not included with the code due to their size, instead the `data/wind_data_generation/generate_wind_data.py` script needs to be run to create the datasets prior to training.
 
 ### Command Line Arguments
 
