@@ -8,7 +8,7 @@ from clfm.problems.materials import MaterialsTrain, MaterialsVal
 from clfm.nn.vae import FunctionalVAE
 from clfm.utils import reparameterize
 from materials_utils import get_result_and_model_path
-from scripts.materials.materials_plotting import (
+from materials_plotting import (
     plot_train_loss,
     plot_val_loss,
     plot_correlation_comparison_from_vae,
@@ -89,8 +89,8 @@ if __name__ == "__main__":
     parser.add_argument("--num_test_data", type=int, default=500)
     parser.add_argument("--num_colloc", type=int, default=100)
     parser.add_argument("--res_weight", type=float, default=1e-3)
-    parser.add_argument("--lbc_weight", type=float, default=1.0)
-    parser.add_argument("--rbc_weight", type=float, default=1.0)
+    parser.add_argument("--lbc_weight", type=float, default=1e-1)
+    parser.add_argument("--rbc_weight", type=float, default=1e-3)
     parser.add_argument("--kld_weight", type=float, default=1e-6)
     parser.add_argument("--epochs", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=0)

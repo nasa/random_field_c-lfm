@@ -6,8 +6,8 @@ import torch
 from torch import nn, Tensor
 from torch.utils.data import Dataset
 
-from fgm.utils.grid import RectangularGrid
-from fgm.utils.utils import reparameterize
+from clfm.utils.grid import RectangularGrid
+from clfm.utils.utils import reparameterize
 
 
 # constants used for coherence evaluation:
