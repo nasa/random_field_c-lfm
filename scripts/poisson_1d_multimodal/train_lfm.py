@@ -44,6 +44,8 @@ def main(args):
             "latent_dim": case_params["latent_dim"],
             "hidden_size": args.h_fm,
             "num_hidden_layers": args.nhl_fm,
+            "z_mean": flow.z_mean,
+            "z_std": flow.z_std,
         },
         "state_dict": flow.state_dict(),
     }
@@ -88,6 +90,8 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=0)
     # misc:
     parser.add_argument("--device", type=str, default="cpu")
-    parser.add_argument("--result_dir", type=str, default="results/poisson_1d_multimodal")
+    parser.add_argument(
+        "--result_dir", type=str, default="results/poisson_1d_multimodal"
+    )
     parser.add_argument("--version", type=int, default=0)
     main(parser.parse_args())

@@ -48,7 +48,7 @@ def main(args):
     flow_model.load_state_dict(checkpoint["state_dict"])
 
     x_grid = torch.linspace(0.0, 1.0, 100).reshape(-1, 1)
-    y_gen = sample_lfm(
+    y_gen, _ = sample_lfm(
         NUM_SAMPLES, x_grid, flow_model, vae, args.num_time_steps_fm, args.device
     )
 

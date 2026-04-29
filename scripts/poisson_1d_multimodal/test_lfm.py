@@ -46,7 +46,7 @@ def main(args):
     flow_model = FlowModel(**checkpoint["architecture"])
     flow_model.load_state_dict(checkpoint["state_dict"])
 
-    u_h_gen = sample_lfm(
+    u_h_gen, _ = sample_lfm(
         NUM_SAMPLES, x_grid, flow_model, vae, args.num_time_steps_fm, args.device
     )
     u_hat, h_hat = u_h_gen.chunk(2, dim=2)

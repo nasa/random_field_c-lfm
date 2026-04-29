@@ -42,6 +42,8 @@ def main(args):
             "latent_dim": case_params["latent_dim"],
             "hidden_size": args.h_fm,
             "num_hidden_layers": args.nhl_fm,
+            "z_mean": flow.z_mean,
+            "z_std": flow.z_std,
         },
         "state_dict": flow.state_dict(),
     }

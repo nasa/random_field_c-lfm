@@ -42,7 +42,7 @@ def main(args):
     flow_model = FlowModel(**checkpoint["architecture"])
     flow_model.load_state_dict(checkpoint["state_dict"])
 
-    u_e_gen = sample_lfm(
+    u_e_gen, _ = sample_lfm(
         NUM_TEST_SAMPLES, x_test, flow_model, vae, args.num_time_steps_fm, args.device
     )
 
@@ -121,7 +121,7 @@ def generate_lfm_correlations_at_bands(
         points_dict[line_id] = points
 
         # Sample using the provided sample_lfm function
-        u_samples = sample_lfm(
+        u_samples, _ = sample_lfm(
             num_samples, points, flow_model, vae, num_time_steps, device
         )
 

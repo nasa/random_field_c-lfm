@@ -44,7 +44,7 @@ def main(args):
     checkpoint = torch.load(fm_model_path)
     flow_model = FlowModel(**checkpoint["architecture"])
     flow_model.load_state_dict(checkpoint["state_dict"])
-    u_hat = sample_lfm(
+    u_hat, _ = sample_lfm(
         NUM_SAMPLES, x_grid, flow_model, vae, args.num_time_steps_fm, args.device
     )
 
